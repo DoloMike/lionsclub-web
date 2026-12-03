@@ -59,11 +59,23 @@ export default function PrivacyPage() {
           to the Stripe session so we can reconcile payments.
         </p>
 
+        <h3>Membership Dues</h3>
+        <p>
+          We collect your name, email, and mailing address for club membership
+          records, including when you pay as a guest. Zeffy processes dues
+          payments; we do not store card or wallet credentials. If you sign in,
+          we can match your verified account email to the member email supplied
+          in Zeffy and store the membership year, payment reference, and last
+          verified payment status against your account. Saved contact details
+          alone do not indicate a completed payment.
+        </p>
+
         <h2>Why We Use Data</h2>
         <ul>
           <li>Operate the website and chapter information.</li>
           <li>Authenticate members and chapter administrators.</li>
           <li>Record paid fundraiser orders and communicate pickup.</li>
+          <li>Maintain club contact records and verify paid membership dues.</li>
           <li>Protect against abuse and fix technical issues.</li>
         </ul>
 
@@ -77,7 +89,7 @@ export default function PrivacyPage() {
         <h2>Sharing</h2>
         <p>
           We use service providers to run the site: hosting, database (Supabase),
-          payments (Stripe), and email sign-in (e.g. Google). They process data
+          payments (Stripe and Zeffy), and email sign-in (e.g. Google). They process data
           only to provide those services. We do not sell personal information.
         </p>
 

@@ -41,6 +41,8 @@ export default async function MembershipPage() {
           <strong>Admin</strong> access is assigned by the chapter for site
           editors.
         </p>
+        <h2>Annual Dues</h2>
+        <p><Link href="/dues">Pay annual dues or print the paper form</Link>.</p>
         <h2>Next Step</h2>
         <p>
           <Link href="/contact">Message the club</Link> to introduce yourself

@@ -4,6 +4,20 @@ export const env = {
     process.env.NEXT_PUBLIC_APP_URL?.includes("staging") ?? false,
   isProduction: process.env.NODE_ENV === "production",
 
+  appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "",
+  dues: {
+    enabled: process.env.MEMBERSHIP_DUES_ENABLED === "true",
+    year: process.env.MEMBERSHIP_DUES_YEAR ?? "",
+    cents: process.env.MEMBERSHIP_DUES_AMOUNT_CENTS ?? "",
+    periodStart: process.env.MEMBERSHIP_DUES_PERIOD_START ?? "",
+    periodEnd: process.env.MEMBERSHIP_DUES_PERIOD_END ?? "",
+  },
+  zeffy: {
+    apiKey: process.env.ZEFFY_API_KEY ?? "",
+    campaignId: process.env.ZEFFY_DUES_CAMPAIGN_ID ?? "ba60cf99-28a9-4659-b6d5-21278125b8d3",
+    rateId: process.env.ZEFFY_DUES_RATE_ID ?? "79249fda-7c38-46c9-8078-ee112540c3bb",
+    campaignUrl: process.env.ZEFFY_DUES_CAMPAIGN_URL ?? "https://www.zeffy.com/ticketing/international-association-of-lions-clubs-lewisport-chapter-annual-dues",
+  },
   supabase: {
     url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
     anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
