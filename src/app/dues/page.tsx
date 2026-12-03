@@ -3,12 +3,13 @@ import Link from "next/link";
 import { Container } from "@/components/Container";
 import { PageHeader } from "@/components/PageHeader";
 import { DuesSignIn } from "@/components/dues/DuesActions";
-import { ZeffyDuesForm } from "@/components/dues/ZeffyDuesForm";
+import { ExternalLink } from "@/components/ExternalLink";
 import { DuesStatus } from "@/components/dues/DuesStatus";
 import { getSessionUser } from "@/lib/auth/get-session";
 import { getZeffyDuesStatus, verifiedDuesEmail } from "@/lib/data/zeffy-dues";
 import { formatDues } from "@/lib/dues";
 import { getZeffyDuesConfig, zeffyDuesEnabled } from "@/lib/zeffy-dues";
+import { checkDuesReadiness } from "@/lib/dues-health";
 
 export const metadata: Metadata = {
   title: "Pay Annual Dues",
@@ -20,7 +21,7 @@ export const dynamic = "force-dynamic";
 
 export default async function DuesPage() {
   const config = getZeffyDuesConfig();
-  const enabled = zeffyDuesEnabled();
+  const enabled = zeffyDuesEnabled() && await checkDuesReadiness();
   const user = await getSessionUser();
   const email = verifiedDuesEmail(user);
   let status = { paid: false, verifiedAt: undefined as string | undefined };
@@ -42,10 +43,9 @@ export default async function DuesPage() {
             </div>
             <div className="space-y-5 p-6">
               {status.paid ? <p className="rounded-lg border border-border p-4 font-semibold" role="status">Thank you! Your account already shows dues paid for {config?.year}. Check with the club before making another payment.</p> : <>
-                <h3 className="text-xl font-bold">Your membership details</h3>
-                {!user && <p className="rounded-lg bg-muted p-4 text-sm">Want to keep your membership status on your account? <DuesSignIn /> before continuing, or pay as a guest.</p>}
+                {!user && <p className="text-sm text-muted-foreground"><DuesSignIn /> to track your membership, or pay as a guest.</p>}
                 {statusUnavailable ? <p role="status">Please wait until we can check your existing dues status before starting another payment.</p> : user && !email ? <p role="status">Verify your account email before continuing, or sign out to pay as a guest.</p> : enabled && config && amount ?
-                  <ZeffyDuesForm email={email ?? undefined} name={typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name : undefined} amount={amount} /> :
+                  <ExternalLink href={config.url} className="inline-flex w-full justify-center rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground">Pay {amount}</ExternalLink> :
                   <p role="status">Online dues payments are being set up. Please contact the club.</p>}
               </>}
             </div>

@@ -9,7 +9,7 @@ vi.mock("@/lib/env", () => ({ env: mocks.env, isSupabaseConfigured: () => true }
 vi.mock("@/lib/zeffy", () => ({ zeffyGet: mocks.get, zeffyList: mocks.list }));
 vi.mock("@/lib/supabase/admin", () => ({ getSupabaseAdmin: () => ({ from: mocks.from, rpc: mocks.rpc }) }));
 import { eligibleDuesItems, syncZeffyDues, verifiedDuesEmail } from "@/lib/data/zeffy-dues";
-import { getZeffyDuesConfig, parseDuesRegistration, zeffyDuesEnabled } from "@/lib/zeffy-dues";
+import { getZeffyDuesConfig, zeffyDuesEnabled } from "@/lib/zeffy-dues";
 import type { ZeffyPayment } from "@/lib/zeffy";
 const email = "member@example.com";
 const user = { id: "test-user", email, email_confirmed_at: "2026-12-01" } as User;
@@ -56,12 +56,6 @@ describe("Zeffy membership attribution", () => {
     expect(verifiedDuesEmail({ email, email_confirmed_at: undefined })).toBeNull();
     mocks.env.dues.periodEnd = "2026-07-01";
     expect(getZeffyDuesConfig()).toBeNull();
-  });
-  it("requires a complete registration and discards client-supplied membership status", () => {
-    const fields = { attemptId: "a71d44f1-bec4-412e-9ee6-d03ff6ec666a", name: "Test Member", email,
-      line1: "Example Street", city: "Lewisport", state: "KY", postal_code: "42351", country: "us", paid: true };
-    expect(parseDuesRegistration(fields)).not.toHaveProperty("paid");
-    expect(parseDuesRegistration({ ...fields, postal_code: "" })).toBeNull();
   });
   it("records API-confirmed items against server identity and revokes stale status", async () => {
     const read = { select: () => read, eq: () => read, then: (resolve: (value: unknown) => unknown) => resolve({ data: [], error: null }) };

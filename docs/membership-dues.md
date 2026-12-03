@@ -1,119 +1,90 @@
 # Annual membership dues with Zeffy
 
-`/dues` is public. It collects member name, email, and complete mailing address
-in a custom club form, then offers the club's existing Zeffy campaign in a new
-tab. Apple Pay and Google Pay are offered by Zeffy when eligible on the device.
-PayPal and Stripe Link are not
-advertised. Any contribution to Zeffy is optional and separate from club dues.
+`/dues` is public and shows the 2027 annual dues of $55 with one payment button.
+It opens the club's branded Zeffy checkout in a new tab. Zeffy collects required
+member name, email, and mailing address once. There is no duplicate club contact
+form, embedded checkout, or paper form. Sign-in is optional.
+
+The campaign uses Lions blue (#00338d), the existing Lions logo, and a blue-and-gold
+2027 dues banner. These were saved and verified in the signed-in Chrome session
+on December 3, 2026. Zeffy adjusts generated color shades for contrast.
 
 ## Configuration
 
-1. Apply migrations with `supabase migration up --local` and test the private
-   tables. Both browser roles are denied access. This was applied locally on
-   December 3, 2026. Do not reset an existing database to apply these changes.
-2. Set `ZEFFY_API_KEY` in the server environment, never `NEXT_PUBLIC_*`. For a
-   terminal opened before the Windows User variable was set:
-   `$env:ZEFFY_API_KEY = [Environment]::GetEnvironmentVariable('ZEFFY_API_KEY', 'User')`.
-   Restart the server after changing environment configuration. Production needs
-   this secret in its own hosting environment; a Windows variable is local only.
-3. Set `MEMBERSHIP_DUES_YEAR` to the club-approved membership label and
-   `MEMBERSHIP_DUES_AMOUNT_CENTS=5500`. Set `MEMBERSHIP_DUES_PERIOD_START` and
-   `MEMBERSHIP_DUES_PERIOD_END` to explicit ISO 8601 timestamps with timezone,
-   defining the payment window [start, end). Do not infer a membership year from
-   a campaign that is reused annually. Payment windows for different years must
-   not overlap. The label is 2027 (confirmed by the user). The initial window
-   accepts early payments from December 3, 2026 through December 31, 2027,
-   using midnight in America/Chicago for both boundaries. This window was an
-   implementation assumption communicated to the user; adjust it if the club
-   uses a different renewal cycle. Local `.env.local` enables these settings;
-   `.env.example` leaves checkout disabled for new environments.
-4. Confirm `NEXT_PUBLIC_APP_URL` matches the actual browser origin. Keep preview
-   deployments set to `NEXT_PUBLIC_NOINDEX=true`.
-5. Set `MEMBERSHIP_DUES_ENABLED=true` after configuration and verification.
-   The configured price/rate is checked against Zeffy before every registration.
-   A changed or inactive campaign fails closed instead of charging a stale price.
+- `ZEFFY_API_KEY` is server-only. Production has its own runtime secret; the
+  persisted Windows User variable is local only. Never use a public env key.
+- `MEMBERSHIP_DUES_ENABLED=true`
+- `MEMBERSHIP_DUES_YEAR=2027`
+- `MEMBERSHIP_DUES_AMOUNT_CENTS=5500`
+- `MEMBERSHIP_DUES_PERIOD_START=2026-12-03T00:00:00-06:00`
+- `MEMBERSHIP_DUES_PERIOD_END=2028-01-01T00:00:00-06:00`
+- `NEXT_PUBLIC_APP_URL` must match the browser origin. Previews must set
+  `NEXT_PUBLIC_NOINDEX=true`.
 
-The campaign and rate default to the club's active annual-dues campaign. API
-inspection on December 3, 2026 confirmed a fixed $55 Membership rate, required
-per-member Full Name, required per-member Email, and up to 10 memberships per
-purchase. No purchase or campaign setting was changed by this implementation.
-The API supports campaign reads but not editing campaign questions, address
-requirements, enabled wallets, return URLs, or webhook settings. POST /payments
-records offline payments; it does not run an online card checkout.
+The user confirmed 2027. The payment window accepts early renewals from December 3,
+2026 through December 31, 2027. This was an implementation assumption communicated
+to the user; adjust if the club uses a different cycle. Different years' payment
+windows must not overlap.
 
-## Matching membership to an account
+Readiness checks the existing annual-dues campaign's active status, USD fixed $55
+rate, and required member name/email/address questions before showing payment.
+Both dues migrations were applied and verified locally before commit. Production
+migrations run before deployment. The former private registration table remains
+in migration history, but its form/API/writer were removed; no new registrations
+are created.
 
-The account ID always comes from the validated Supabase session. Signed-in
-registrations must use that account's verified email. Guests can register and
-pay without an account. Registration stores contact details but never marks dues
-paid. The API key, addresses, and payment objects are never returned to clients.
+## Checkout and receipts
 
-After sign-in, on page load, on returning focus from the Zeffy tab, or with
-**Check payment status**, the server reads Zeffy contacts and payments. It accepts
-only an online, succeeded, USD payment within the configured payment window,
-with the expected campaign and a $55 item for the configured membership rate.
-The individual item's **member email** must match the account's verified email;
-a buyer email alone does not grant membership to the buyer of a family order.
-Signed-in registrations use the account's verified email. Group orders and
-different payer/member emails may need manual
-reconciliation because the API payment filter searches the buyer's contact.
+Apple Pay and Google Pay appear on the direct Zeffy checkout when supported by the
+device/browser. Zeffy does not offer Apple Pay in embeds. PayPal and Stripe Link
+are not advertised. A contribution to Zeffy is optional and separate from dues.
 
-The paid membership item is persisted privately against the account. A database
-function prevents the same item being linked to two accounts or years. Website
-roles and admin privileges are separate and do not change after payment.
+Zeffy alone sends receipts and thank-you emails. No Resend or separate app receipt
+is needed. The dashboard can optionally redirect successful payments to
+`https://lewisportlions.club/dues/receipt`. The return URL never proves payment;
+it offers account status verification.
 
-Existing linked payments are re-read on refresh. Pending, failed, disputed,
-and even partially refunded payments do not count as paid. A failed refresh
-reports an error; it does not fabricate a successful verification. Saved status
-shows its last verification date. This implementation reconciles when the member
-visits/returns to the dues page, rather than through background webhooks.
+The API supports campaign reads, not campaign question/style/return-URL editing
+or online charges. POST /payments records offline payments and is not used.
+Branding was changed through the dashboard.
 
-A new browser account can claim a guest payment only with a matching verified
-member email. The user made the per-member Email question required in the Zeffy
-dashboard, and the API subsequently confirmed `required: true`. There is no
-campaign-edit API for changing that setting. Older payments without a member
-email need club help. The club form collects email and mailing address and the
-checkout instructions explain that the member email must match the account.
+## Membership account matching
 
-## Verification before rollout
+Account identity comes from the validated Supabase session. A matching verified
+account email can claim an eligible guest payment later. Visiting/returning focus
+to the dues page, or Check payment status, triggers API reconciliation and stores
+verified membership against the account.
 
-- Set the membership label/payment window and enable locally, with no real charge.
-- Check the custom form, keyboard/mobile layout, guest checkout and signed-in
-  account flow. The club form precedes Zeffy's form; Zeffy may repeat name/email.
-- In a normal browser verify the direct Zeffy checkout and eligible wallet flow.
-  Windows browser access was restored and the local guest form handoff was
-  verified. No wallet charge was made. The optional embed and paper form were
-  removed at the user's request.
-- Configure Zeffy's custom thank-you URL to `/dues/receipt` in the dashboard if
-  desired. The return URL never establishes payment; it offers API verification.
-- Verify with a club-approved test payment that includes member email, then
-  check refund reconciliation. No live payment was made during implementation.
-- Use a shared ingress rate limiter in production. The current form and status
-  limits are per process, with bounded provider pagination and request timeouts.
-- Confirm retention/reconciliation for incomplete contact registrations with
-  the treasurer. They are not payments and must not be treated as paid members.
+An eligible item requires an online, succeeded, unrefunded/undisputed USD payment
+within the configured window, expected campaign, and exact $55 membership rate.
+The individual member email must match the account's verified email. Buyer email
+alone never grants membership to the buyer of a family/group order. Different
+payer/member emails may need manual reconciliation because the API payment filter
+searches the buyer's contact.
 
-The existing chicken Stripe checkout and webhook remain intact. The original
-Stripe dues ledger/handler remain to accept any earlier Stripe dues sessions;
-new dues registrations do not create Stripe Checkout sessions.
+The private membership table has RLS enabled and no direct browser-role access.
+A service-role function prevents an item being reassigned to another account/year.
+Website/admin roles do not change after payment. Existing linked payments are
+re-read so refunds/disputes revoke paid status. API failure reports an error and
+retains the last saved verification date. There is no background webhook sync.
 
-## Launch monitoring
+## Monitoring and validation
 
-Better Stack is the existing uptime provider. Keep the existing
-`Lions Club - public health` monitor on `/api/health` unchanged. Add a separate
-keyword monitor on `https://lewisportlions.club/api/health/dues`, expecting
-`"status":"ok"`, after the endpoint is deployed and verified.
+Better Stack is the existing uptime provider. Preserve `/api/health` monitoring
+and add a separate keyword monitor for
+`https://lewisportlions.club/api/health/dues`, expecting `"status":"ok"` after launch.
 
-The dues endpoint returns 200 only while dues are enabled and within the payable
-window, both private Zeffy tables are readable, and the live campaign/rate and
-required member name/email questions match. Failures return a generic 503
-without payer details or credentials. Concurrent probes share a request and
-results are held for 30 seconds to bound provider calls; HTTP responses are
-`no-store`. The monitor does not create registrations, send mail, or make charges.
+The endpoint checks runtime settings/payment window, membership table access, and
+live Zeffy campaign/questions. It returns generic 200/503 markers with no payer
+details or credentials and HTTP no-store. Concurrent probes share a request and
+results are held internally for 30 seconds. Checks never write or charge.
 
-The dues pages force dynamic rendering so runtime configuration and a member's
-session are never baked into a build-time page. Zeffy remains the only sender of
-dues receipts and payment confirmations. No separate email provider is required
-for this release. Browser-based wallet verification and any real payment test
-must be reported separately from API/schema readiness; the health check is not
-proof of a completed charge.
+Dues pages render dynamically. Provider requests have bounded pagination,
+timeouts, and per-process limits. Multiple instances should share an ingress
+limiter. Local guest/signed-in account isolation, required address validation,
+and browser layout were checked without charging a card. The branded public
+checkout was visually verified. An actual wallet/card payment and refund still
+require a club-approved test; readiness does not prove a completed charge.
+
+Chicken Stripe checkout/webhooks remain intact. Legacy Stripe dues handlers can
+still accept earlier Stripe dues sessions; new dues use Zeffy.

@@ -14,10 +14,10 @@ beforeEach(() => {
 });
 
 describe("dues readiness", () => {
-  it("checks both private tables and the Zeffy campaign, coalescing concurrent probes", async () => {
+  it("checks private memberships and the Zeffy campaign, coalescing concurrent probes", async () => {
     const { checkDuesReadiness } = await import("@/lib/dues-health");
     expect(await Promise.all([checkDuesReadiness(), checkDuesReadiness()])).toEqual([true, true]);
-    expect(mocks.query.mock.calls.map(call => call[0])).toEqual(["zeffy_dues_registrations", "zeffy_dues_memberships"]);
+    expect(mocks.query.mock.calls.map(call => call[0])).toEqual(["zeffy_dues_memberships"]);
     expect(mocks.campaign).toHaveBeenCalledOnce();
     expect(await checkDuesReadiness()).toBe(true);
     expect(mocks.campaign).toHaveBeenCalledOnce();
