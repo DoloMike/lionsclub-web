@@ -5,6 +5,15 @@ It opens the club's branded Zeffy checkout in a new tab. Zeffy collects required
 member name, email, and mailing address once. There is no duplicate club contact
 form, embedded checkout, or paper form. Sign-in is optional.
 
+The shared `AnnouncementBanner` also powers the fundraiser strip. The dues
+announcement uses the configured year, price, enabled flag and payment window,
+and links to `/dues`. It is hidden on dues, thank-you, auth and admin routes and
+for signed-in accounts with saved paid dues for the current year. If account
+status cannot be read, it stays hidden. Anonymous visitors require no membership
+query. The banner reads saved status, not the Zeffy API; visiting the dues page
+still reconciles payments. Root layout rendering waits for a request so runtime
+campaign settings are not frozen during a production build.
+
 The campaign uses Lions blue (#00338d), the existing Lions logo, and a blue-and-gold
 2027 dues banner. These were saved and verified in the signed-in Chrome session
 on December 3, 2026. Zeffy adjusts generated color shades for contrast.
