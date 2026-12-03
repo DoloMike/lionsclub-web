@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Container } from "@/components/Container";
 import { PageHeader } from "@/components/PageHeader";
 import { DuesSignIn } from "@/components/dues/DuesActions";
-import { DuesPaperForm } from "@/components/dues/DuesPaperForm";
 import { ZeffyDuesForm } from "@/components/dues/ZeffyDuesForm";
 import { DuesStatus } from "@/components/dues/DuesStatus";
 import { getSessionUser } from "@/lib/auth/get-session";
@@ -40,16 +39,14 @@ export default async function DuesPage() {
             <div className="border-b border-border bg-primary p-6 text-primary-foreground">
               <p className="font-semibold">Annual membership{config ? ` · ${config.year}` : ""}</p>
               <h2 className="mt-2 text-3xl font-bold">{amount ?? "Pay your dues"}</h2>
-              <p className="mt-2">One membership. One payment. A year of serving together.</p>
             </div>
             <div className="space-y-5 p-6">
               {status.paid ? <p className="rounded-lg border border-border p-4 font-semibold" role="status">Thank you! Your account already shows dues paid for {config?.year}. Check with the club before making another payment.</p> : <>
                 <h3 className="text-xl font-bold">Your membership details</h3>
-                <p className="text-muted-foreground">Share your contact details, then finish your payment securely with Zeffy. No account is required.</p>
                 {!user && <p className="rounded-lg bg-muted p-4 text-sm">Want to keep your membership status on your account? <DuesSignIn /> before continuing, or pay as a guest.</p>}
                 {statusUnavailable ? <p role="status">Please wait until we can check your existing dues status before starting another payment.</p> : user && !email ? <p role="status">Verify your account email before continuing, or sign out to pay as a guest.</p> : enabled && config && amount ?
                   <ZeffyDuesForm email={email ?? undefined} name={typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name : undefined} amount={amount} /> :
-                  <p role="status">Online dues payments are being set up. Please use the paper form or contact the club.</p>}
+                  <p role="status">Online dues payments are being set up. Please contact the club.</p>}
               </>}
             </div>
           </section>
@@ -67,7 +64,6 @@ export default async function DuesPage() {
             </ul>
             <p className="mt-5 text-sm">For family rates or help with a payment, <Link href="/contact" className="underline">contact the club</Link>.</p>
           </aside>
-          <DuesPaperForm year={config?.year} amount={amount} />
         </div>
       </div>
     </Container>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/components/auth/useGoogleOAuthSignIn", () => ({ useGoogleOAuthSignIn: () => ({ pending: false, signIn: vi.fn() }) }));
 import { ZeffyDuesForm } from "@/components/dues/ZeffyDuesForm";
@@ -10,7 +10,7 @@ function fillForm() {
   }
 }
 describe("dues registration checkout handoff", () => {
-  it("collects required contact details before offering a safe Zeffy link and optional embed", async () => {
+  it("collects required contact details before offering a safe Zeffy link", async () => {
     const request = vi.fn().mockResolvedValue(new Response(JSON.stringify({ url: "https://www.zeffy.com/ticketing/club-dues" })));
     vi.stubGlobal("fetch", request);
     render(<ZeffyDuesForm amount="$55.00" />); fillForm();
@@ -22,10 +22,6 @@ describe("dues registration checkout handoff", () => {
     expect(body).toMatchObject({ email: "member@example.com", line1: "123 Test Street", postal_code: "42351", country: "US" });
     expect(body.attemptId).toMatch(/^[0-9a-f-]{36}$/);
     expect(screen.queryByTitle("Lewisport Lions Club secure Zeffy dues checkout")).toBeNull();
-    const details = screen.getByText("Prefer to pay on this page?").parentElement as HTMLDetailsElement;
-    details.open = true;
-    fireEvent(details, new Event("toggle"));
-    await waitFor(() => expect(screen.getByTitle("Lewisport Lions Club secure Zeffy dues checkout")).toHaveAttribute("src", "https://www.zeffy.com/embed/ticketing/club-dues"));
   });
   it("retains form details after a server failure and keeps a signed-in email read-only", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "Please try again shortly." }), { status: 502 })));

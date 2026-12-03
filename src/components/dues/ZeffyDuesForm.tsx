@@ -7,12 +7,11 @@ import { fieldClassName } from "@/components/ui/field";
 export function ZeffyDuesForm({ email, name, amount }: { email?: string; name?: string; amount: string }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [checkout, setCheckout] = useState<{ url: string; email: string } | null>(null);
-  const [embedded, setEmbedded] = useState(false);
+  const [checkout, setCheckout] = useState<{ url: string } | null>(null);
   const attempt = useRef<{ body: string; id: string } | null>(null);
   const busy = useRef(false);
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (checkout) heading.current?.focus(); }, [checkout]);
+  const paymentPanel = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (checkout) paymentPanel.current?.focus(); }, [checkout]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy.current) return;
@@ -27,24 +26,14 @@ export function ZeffyDuesForm({ email, name, amount }: { email?: string; name?: 
       if (!response.ok || typeof data.url !== "string") throw new Error(data.error || "Unable to open checkout.");
       const target = new URL(data.url);
       if (target.protocol !== "https:" || target.hostname !== "www.zeffy.com") throw new Error("Unable to open checkout.");
-      setCheckout({ url: target.href, email: String(values.email) });
+      setCheckout({ url: target.href });
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to open checkout."); }
     finally { busy.current = false; setPending(false); }
   }
   if (checkout) {
-    const embedUrl = new URL(checkout.url);
-    embedUrl.pathname = `/embed${embedUrl.pathname}`;
-    return <div className="space-y-5">
-      <h3 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none">Your details are saved. Let’s pay your dues.</h3>
-      <p>Use <strong className="break-all">{checkout.email}</strong> for both the buyer and member email in Zeffy. Choose one membership for yourself.</p>
+    return <div ref={paymentPanel} tabIndex={-1} aria-label="Payment" className="space-y-5 outline-none">
       <ExternalLink href={checkout.url} className="inline-flex w-full justify-center rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground">Pay {amount} securely with Zeffy</ExternalLink>
       <p className="text-sm text-muted-foreground">Opens a new tab. Card, Apple Pay, and Google Pay are shown when available on your device.</p>
-      <p className="text-sm text-muted-foreground">Zeffy may ask for your name and email again. Any contribution to Zeffy is optional and separate from your dues.</p>
-      <details onToggle={event => { if (event.currentTarget.open) setEmbedded(true); }}>
-        <summary className="cursor-pointer font-semibold underline underline-offset-4">Prefer to pay on this page?</summary>
-        <p className="my-3 text-sm text-muted-foreground">Use card or eligible Google Pay here. For Apple Pay, use the button above.</p>
-        {embedded && <iframe title="Lewisport Lions Club secure Zeffy dues checkout" src={embedUrl.href} allow="payment" loading="lazy" className="h-[850px] w-full rounded-lg border border-border bg-white" />}
-      </details>
       <p className="border-t border-border pt-5">Finished paying? {email ? "Return here to see your updated membership status below." : "Watch for your receipt from Zeffy."} Your Zeffy receipt is your payment confirmation.</p>
     </div>;
   }

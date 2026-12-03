@@ -2,8 +2,8 @@
 
 `/dues` is public. It collects member name, email, and complete mailing address
 in a custom club form, then offers the club's existing Zeffy campaign in a new
-tab or an optional embedded checkout. Apple Pay requires the direct Zeffy tab.
-Card and eligible Google Pay work in the embed. PayPal and Stripe Link are not
+tab. Apple Pay and Google Pay are offered by Zeffy when eligible on the device.
+PayPal and Stripe Link are not
 advertised. Any contribution to Zeffy is optional and separate from club dues.
 
 ## Configuration
@@ -54,8 +54,8 @@ only an online, succeeded, USD payment within the configured payment window,
 with the expected campaign and a $55 item for the configured membership rate.
 The individual item's **member email** must match the account's verified email;
 a buyer email alone does not grant membership to the buyer of a family order.
-The checkout instructions ask members to enter the same email as both buyer
-and member. Group orders and different payer/member emails may need manual
+Signed-in registrations use the account's verified email. Group orders and
+different payer/member emails may need manual
 reconciliation because the API payment filter searches the buyer's contact.
 
 The paid membership item is persisted privately against the account. A database
@@ -80,9 +80,10 @@ checkout instructions explain that the member email must match the account.
 - Set the membership label/payment window and enable locally, with no real charge.
 - Check the custom form, keyboard/mobile layout, guest checkout and signed-in
   account flow. The club form precedes Zeffy's form; Zeffy may repeat name/email.
-- In a normal browser verify the embedded checkout and direct Apple Pay flow;
-  browser automation was blocked by Windows access, and automated requests to
-  the public Zeffy form received a Cloudflare challenge in this session.
+- In a normal browser verify the direct Zeffy checkout and eligible wallet flow.
+  Windows browser access was restored and the local guest form handoff was
+  verified. No wallet charge was made. The optional embed and paper form were
+  removed at the user's request.
 - Configure Zeffy's custom thank-you URL to `/dues/receipt` in the dashboard if
   desired. The return URL never establishes payment; it offers API verification.
 - Verify with a club-approved test payment that includes member email, then
