@@ -2,6 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const constructEvent = vi.fn();
 const recordPaidChickenOrder = vi.fn();
+const recordPaidDues = vi.fn();
+
+vi.mock("@/lib/data/membership-dues", () => ({
+  recordPaidDues: (...args: unknown[]) => recordPaidDues(...args),
+}));
 
 vi.mock("@/lib/env", () => ({
   env: {
@@ -40,6 +45,7 @@ describe("POST /api/webhooks/stripe", () => {
   afterEach(() => {
     constructEvent.mockReset();
     recordPaidChickenOrder.mockReset();
+    recordPaidDues.mockReset();
   });
 
   it("503s when webhook is not configured", async () => {
@@ -76,6 +82,25 @@ describe("POST /api/webhooks/stripe", () => {
     expect(recordPaidChickenOrder).toHaveBeenCalledWith(
       expect.objectContaining({ id: "cs_1" })
     );
+  });
+
+  it("routes paid dues to the dues ledger without affecting chicken orders", async () => {
+    const session = { id: "cs_test_dues", payment_status: "paid", metadata: { payment_kind: "annual_membership_dues" } };
+    constructEvent.mockReturnValueOnce({ type: "checkout.session.completed", data: { object: session } });
+    const response = await POST(buildRequest("{}", { "stripe-signature": "valid" }));
+    expect(response.status).toBe(200);
+    expect(recordPaidDues).toHaveBeenCalledWith(session);
+    expect(recordPaidChickenOrder).not.toHaveBeenCalled();
+  });
+
+  it("does not record unpaid dues and retries ledger errors", async () => {
+    const session = { id: "cs_test_dues", payment_status: "unpaid", metadata: { payment_kind: "annual_membership_dues" } };
+    constructEvent.mockReturnValueOnce({ type: "checkout.session.completed", data: { object: session } });
+    expect((await POST(buildRequest("{}", { "stripe-signature": "valid" }))).status).toBe(200);
+    expect(recordPaidDues).not.toHaveBeenCalled();
+    recordPaidDues.mockRejectedValueOnce(new Error("database unavailable"));
+    constructEvent.mockReturnValueOnce({ type: "checkout.session.async_payment_succeeded", data: { object: { ...session, payment_status: "paid" } } });
+    expect((await POST(buildRequest("{}", { "stripe-signature": "valid" }))).status).toBe(500);
   });
 
   it("ignores unrelated events", async () => {

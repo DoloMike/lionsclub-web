@@ -9,6 +9,7 @@ const paths = [
   "/fundraising",
   "/fundraising/order",
   "/membership",
+  "/dues",
   "/login",
   "/contact",
   "/privacy",

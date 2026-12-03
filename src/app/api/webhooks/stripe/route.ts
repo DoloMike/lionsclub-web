@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
+import { duesKind } from "@/lib/dues";
+import { recordPaidDues } from "@/lib/data/membership-dues";
 import { env, isStripeWebhookConfigured } from "@/lib/env";
 import { getStripe } from "@/lib/stripe";
 import { recordPaidChickenOrder } from "@/lib/data/record-paid-chicken-order";
@@ -74,6 +76,15 @@ export async function POST(request: Request) {
   ) {
     const session = event.data.object as Stripe.Checkout.Session;
     if (session.payment_status === "paid") {
+      if (session.metadata?.payment_kind === duesKind) {
+        try {
+          await recordPaidDues(session);
+        } catch {
+          console.error("Stripe dues webhook could not record payment");
+          return NextResponse.json({ error: "Unable to record dues payment." }, { status: 500 });
+        }
+        return NextResponse.json({ received: true });
+      }
       const result = await recordPaidChickenOrder(session);
       if (result.status === "error") {
         // 5xx so Stripe retries with backoff.
