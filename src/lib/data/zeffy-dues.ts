@@ -1,20 +1,11 @@
 import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { getZeffyDuesConfig, type DuesRegistration } from "@/lib/zeffy-dues";
+import { getZeffyDuesConfig } from "@/lib/zeffy-dues";
 import { zeffyGet, zeffyList, type ZeffyPayment } from "@/lib/zeffy";
 
 export function verifiedDuesEmail(user: Pick<User, "email" | "email_confirmed_at"> | null) {
   return user?.email_confirmed_at && user.email ? user.email.trim().toLowerCase() : null;
-}
-
-export async function saveDuesRegistration(registration: DuesRegistration, userId: string | null, year: number) {
-  // An attempt is immutable. Retrying cannot overwrite another payer's details.
-  const { error } = await getSupabaseAdmin().from("zeffy_dues_registrations").upsert({
-    id: registration.attemptId, user_id: userId, membership_year: year,
-    member_name: registration.name, member_email: registration.email, mailing_address: registration.address,
-  }, { onConflict: "id", ignoreDuplicates: true });
-  if (error) throw new Error("Unable to save membership details");
 }
 
 export async function getZeffyDuesStatus(userId: string, year: number) {

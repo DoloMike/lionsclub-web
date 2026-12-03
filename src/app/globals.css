@@ -272,19 +272,3 @@ body {
     transparent
   );
 }
-
-@media print {
-  body:has(#dues-paper-form),
-  body:has(#dues-paper-form) #main-content,
-  #dues-paper-form {
-    background: white !important;
-    color: black !important;
-  }
-  body:has(#dues-paper-form) > :not(#main-content),
-  #dues-paper-form button {
-    display: none !important;
-  }
-  #dues-paper-form {
-    break-inside: avoid;
-  }
-}

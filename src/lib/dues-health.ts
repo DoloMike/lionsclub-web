@@ -11,12 +11,11 @@ async function inspectDues() {
   if (!config || !zeffyDuesEnabled()) return false;
   try {
     const db = getSupabaseAdmin();
-    const [registrations, memberships] = await Promise.all([
-      db.from("zeffy_dues_registrations").select("id").limit(0).abortSignal(AbortSignal.timeout(8000)),
+    const [memberships] = await Promise.all([
       db.from("zeffy_dues_memberships").select("id").limit(0).abortSignal(AbortSignal.timeout(8000)),
       verifyDuesCampaign(config),
     ]);
-    return !registrations.error && !memberships.error;
+    return !memberships.error;
   } catch {
     console.error("Membership dues readiness check failed");
     return false;
