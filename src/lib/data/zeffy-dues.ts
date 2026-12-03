@@ -11,7 +11,7 @@ export function verifiedDuesEmail(user: Pick<User, "email" | "email_confirmed_at
 export async function getZeffyDuesStatus(userId: string, year: number) {
   const { data, error } = await getSupabaseAdmin().from("zeffy_dues_memberships")
     .select("id, verified_at").eq("user_id", userId).eq("membership_year", year)
-    .eq("paid", true).limit(1);
+    .eq("paid", true).limit(1).abortSignal(AbortSignal.timeout(5000));
   if (error) throw new Error("Unable to read membership status");
   return { paid: Boolean(data?.length), verifiedAt: data?.[0]?.verified_at as string | undefined };
 }

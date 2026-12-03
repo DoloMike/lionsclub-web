@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SessionProfileProvider } from "@/components/auth/SessionProfileProvider";
@@ -17,6 +18,9 @@ import {
 import { LCI_LOGO_DARK_SRC } from "@/lib/brand";
 import { getPublicSiteUrl } from "@/lib/site-url";
 import { defaultDescription, site } from "@/lib/site";
+import { AnnouncementBanner } from "@/components/AnnouncementBanner";
+import { ButtonLink } from "@/components/ui/Button";
+import { getDuesBanner } from "@/lib/data/dues-banner";
 
 const siteUrl = getPublicSiteUrl();
 
@@ -80,15 +84,18 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Runtime campaign settings and account reminders must not be baked into a build.
+  await connection();
   const [meetingSchedule, socialLinks, session] = await Promise.all([
     getMeetingSchedule(),
     getSocialLinks(),
     getSessionProfile(),
   ]);
 
-  const fundraiserBannerSegments = session
-    ? await getFundraiserBannerSegments(session)
-    : await getCachedPublicFundraiserBannerSegments();
+  const [fundraiserBannerSegments, duesBanner] = await Promise.all([
+    session ? getFundraiserBannerSegments(session) : getCachedPublicFundraiserBannerSegments(),
+    getDuesBanner(session),
+  ]);
 
   const sessionInitial = {
     status: "ready" as const,
@@ -115,6 +122,13 @@ export default async function RootLayout({
             </a>
             <Header />
             <FundraiserOrderBanner segments={fundraiserBannerSegments} />
+            {duesBanner && <AnnouncementBanner
+              label="Membership dues"
+              headline={`${duesBanner.year} membership dues are open`}
+              summary={`${duesBanner.amount} per member.`}
+              actions={<ButtonLink href="/dues" size="md">Pay dues</ButtonLink>}
+              hideOnPaths={["/dues", "/thank-you", "/admin", "/auth", "/login"]}
+            />}
             <main
               id="main-content"
               className="flex-1 bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(235,183,0,0.09),transparent_55%)] dark:bg-none"

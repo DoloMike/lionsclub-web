@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import type { FundraiserBannerSegment } from "@/lib/data/fundraiser-banner";
 import { googleMapsSearchUrl } from "@/lib/maps-links";
+import { AnnouncementBanner } from "@/components/AnnouncementBanner";
+import { ExternalLink } from "@/components/ExternalLink";
 
 function PickupBannerLocation({ label }: { label: string }) {
   const href = googleMapsSearchUrl(label);
@@ -9,14 +11,12 @@ function PickupBannerLocation({ label }: { label: string }) {
   return (
     <p className="mt-0.5 text-sm text-warning-foreground/85">
       <strong>Pickup location:</strong>{" "}
-      <a
+      <ExternalLink
         href={href}
-        target="_blank"
-        rel="noopener noreferrer"
         className="font-medium text-warning-foreground underline-offset-2 hover:underline"
       >
         {label}
-      </a>
+      </ExternalLink>
     </p>
   );
 }
@@ -34,27 +34,13 @@ export function FundraiserOrderBanner({
   return (
     <>
       {segments.map((s) => (
-        <div
+        <AnnouncementBanner
           key={s.bannerKey}
-          className="campaign-banner border-b border-warning-border bg-gradient-to-r from-warning-bg via-warning-bg/85 to-warning-bg ring-1 ring-inset ring-accent/20"
-          role="region"
-          aria-label="Chicken cook fundraiser"
-        >
-          <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 lg:px-8">
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold text-warning-foreground">
-                {s.headline}
-              </p>
-              {s.summary ? (
-                <p className="mt-0.5 text-sm text-warning-foreground/85">
-                  {s.summary}
-                </p>
-              ) : null}
-              {s.pickupLocation ? (
-                <PickupBannerLocation label={s.pickupLocation} />
-              ) : null}
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
+          label="Chicken cook fundraiser"
+          headline={s.headline}
+          summary={s.summary}
+          details={s.pickupLocation ? <PickupBannerLocation label={s.pickupLocation} /> : undefined}
+          actions={<>
               {s.showOrderButton ? (
                 <ButtonLink href="/fundraising/order" size="md">
                   Order chickens
@@ -66,9 +52,8 @@ export function FundraiserOrderBanner({
               >
                 Details
               </Link>
-            </div>
-          </div>
-        </div>
+          </>}
+        />
       ))}
     </>
   );
