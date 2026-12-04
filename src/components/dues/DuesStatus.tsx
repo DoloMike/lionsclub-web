@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function DuesStatus({ paid, year, verifiedAt }: { paid: boolean; year: number; verifiedAt?: string }) {
+export function DuesStatus({ paid, year, verifiedAt, silent = false }: { paid: boolean; year: number; verifiedAt?: string; silent?: boolean }) {
   const router = useRouter();
   const busy = useRef(false);
   const lastCheck = useRef(0);
@@ -30,6 +30,7 @@ export function DuesStatus({ paid, year, verifiedAt }: { paid: boolean; year: nu
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
   }, [check]);
+  if (silent) return null;
   return <section className="rounded-2xl border border-border bg-card p-6" aria-labelledby="dues-status-title">
     <h2 id="dues-status-title" className="text-xl font-bold">Your membership</h2>
     <p className="mt-2">{paid ? `Your account shows dues paid for ${year}.` : `Your account does not yet show dues paid for ${year}.`}</p>

@@ -6,6 +6,12 @@ member name and email once. The user intentionally removed the full mailing
 address requirement from Zeffy. There is no duplicate club contact
 form, embedded checkout, or paper form. Sign-in is optional.
 
+The dues page keeps its membership-year box and Pay button without a duplicate
+price heading, sign-in prompt or visible membership-status box. Signed-in
+membership reconciliation still runs silently on load/returning focus. The
+always-visible Zeffy explanation states that all dues go to the club and tells
+members to select Other and enter $0 to decline Zeffy's optional contribution.
+
 The shared `AnnouncementBanner` also powers the fundraiser strip. The dues
 announcement uses the configured year, price, enabled flag and payment window,
 and links to `/dues`. It is hidden on dues, thank-you, auth and admin routes and
