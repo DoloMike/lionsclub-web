@@ -61,7 +61,7 @@ export default function PrivacyPage() {
 
         <h3>Membership Dues</h3>
         <p>
-          Zeffy collects your name, email, and mailing address for club membership
+          Zeffy collects your name and email for club membership
           records, including when you pay as a guest, and processes dues
           payments; we do not store card or wallet credentials. If you sign in,
           we can match your verified account email to the member email supplied

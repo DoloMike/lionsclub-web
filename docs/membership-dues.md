@@ -2,7 +2,8 @@
 
 `/dues` is public and shows the 2027 annual dues of $55 with one payment button.
 It opens the club's branded Zeffy checkout in a new tab. Zeffy collects required
-member name, email, and mailing address once. There is no duplicate club contact
+member name and email once. The user intentionally removed the full mailing
+address requirement from Zeffy. There is no duplicate club contact
 form, embedded checkout, or paper form. Sign-in is optional.
 
 The shared `AnnouncementBanner` also powers the fundraiser strip. The dues
@@ -36,7 +37,7 @@ to the user; adjust if the club uses a different cycle. Different years' payment
 windows must not overlap.
 
 Readiness checks the existing annual-dues campaign's active status, USD fixed $55
-rate, and required member name/email/address questions before showing payment.
+rate, and required member name/email questions before showing payment.
 Both dues migrations were applied and verified locally before commit. Production
 migrations run before deployment. The former private registration table remains
 in migration history, but its form/API/writer were removed; no new registrations
@@ -90,7 +91,7 @@ results are held internally for 30 seconds. Checks never write or charge.
 
 Dues pages render dynamically. Provider requests have bounded pagination,
 timeouts, and per-process limits. Multiple instances should share an ingress
-limiter. Local guest/signed-in account isolation, required address validation,
+limiter. Local guest/signed-in account isolation, required member email validation,
 and browser layout were checked without charging a card. The branded public
 checkout was visually verified. An actual wallet/card payment and refund still
 require a club-approved test; readiness does not prove a completed charge.

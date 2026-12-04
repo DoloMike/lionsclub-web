@@ -30,12 +30,11 @@ describe("server-only Zeffy API client", () => {
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ status: "active", is_archived: false, currency: "usd", rates: [{ id: "rate", amount: 6000, currency: "usd", is_pay_what_you_can: false }] })));
     await expect(verifyDuesCampaign({ campaignId: "campaign", rateId: "rate", cents: 5500 })).rejects.toThrow("needs review");
   });
-  it("requires member name, email and address questions for the configured rate", async () => {
+  it("requires member name and email but accepts a campaign without a mailing address question", async () => {
     const campaign = { status: "active", is_archived: false, currency: "usd",
       rates: [{ id: "rate", amount: 5500, currency: "usd", is_pay_what_you_can: false }],
       questions: [{ type: "name", required: true, scope: "per_ticket", rate_ids: ["rate"] },
-        { type: "email", required: false, scope: "per_ticket", rate_ids: ["rate"] },
-        { type: "address", required: true, scope: "per_ticket", rate_ids: ["rate"] }] };
+        { type: "email", required: false, scope: "per_ticket", rate_ids: ["rate"] }] };
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(campaign)));
     await expect(verifyDuesCampaign({ campaignId: "campaign", rateId: "rate", cents: 5500 })).rejects.toThrow("needs review");
     campaign.questions[1].required = true;
