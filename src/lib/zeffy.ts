@@ -49,7 +49,7 @@ export async function verifyDuesCampaign(config: { campaignId: string; rateId: s
   const rate = campaign.rates?.find(rate => rate.id === config.rateId);
   if (campaign.status !== "active" || campaign.is_archived || campaign.currency !== "usd" ||
       !rate || rate.amount !== config.cents || rate.currency !== "usd" || rate.is_pay_what_you_can ||
-      !["name", "email", "address"].every(type => campaign.questions?.some(question =>
+      !["name", "email"].every(type => campaign.questions?.some(question =>
         question.type === type && question.required && question.scope === "per_ticket" &&
         (!question.rate_ids?.length || question.rate_ids.includes(config.rateId))))) {
     throw new Error("Dues campaign needs review");
