@@ -29,12 +29,18 @@ export default async function DuesPage() {
       <div className="max-w-2xl space-y-6">
         <div className="space-y-6 print:hidden">
           <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-            <div className="border-b border-border bg-primary p-6 text-primary-foreground">
+            <div className="border-b border-border bg-muted/40 px-6 py-5 text-card-foreground">
               <p className="font-semibold">Annual membership{config ? ` · ${config.year}` : ""}</p>
             </div>
             <div className="space-y-5 p-6">
               {enabled && config && amount ?
-                  <ExternalLink href={config.url} className="inline-flex w-full justify-center rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground">Pay {amount}</ExternalLink> :
+                  <ExternalLink href={config.url} className="group inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-xl border border-[#d6a600] bg-linear-to-b from-[#f6d461] to-[#ebb700] px-6 py-3.5 font-semibold text-[#00338d] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_12px_-5px_rgba(150,105,0,0.35)] transition-[transform,box-shadow,filter] duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_8px_18px_-6px_rgba(150,105,0,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-card active:translate-y-0 active:shadow-sm motion-reduce:transform-none">
+                    Pay {amount}
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 opacity-70">
+                      <rect x="5" y="10" width="14" height="11" rx="2" />
+                      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                    </svg>
+                  </ExternalLink> :
                   <p role="status">Online dues payments are being set up. Please contact the club.</p>}
             </div>
           </section>
