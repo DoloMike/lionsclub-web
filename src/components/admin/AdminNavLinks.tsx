@@ -10,6 +10,7 @@ const links = [
   { href: "/admin/officers", label: "Officers" },
   { href: "/admin/events", label: "Events" },
   { href: "/admin/fundraiser", label: "Fundraisers" },
+  { href: "/admin/dues", label: "Dues payments" },
   { href: "/admin/volunteer", label: "Volunteer sign-ups" },
   { href: "/admin/photos", label: "Photos" },
   { href: "/admin/admins", label: "Admins" },

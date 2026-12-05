@@ -2,6 +2,11 @@ import Link from "next/link";
 
 const cards = [
   {
+    href: "/admin/dues",
+    title: "Dues payments",
+    body: "See who has paid their membership dues and export the list as a CSV.",
+  },
+  {
     href: "/admin/settings",
     title: "Meeting schedule",
     body: "Text shown in the footer and on the membership page.",
