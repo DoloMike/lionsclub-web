@@ -104,3 +104,19 @@ require a club-approved test; readiness does not prove a completed charge.
 
 Chicken Stripe checkout/webhooks remain intact. Legacy Stripe dues handlers can
 still accept earlier Stripe dues sessions; new dues use Zeffy.
+
+## Admin payment list
+
+`/admin/dues` lists the configured year's paid membership items directly from
+Zeffy, including guest and group purchases, with member name, member email, and
+paid date in America/Chicago. It has no UI pagination; the server reads all API
+pages with the existing bounded paginator and fails rather than showing a partial
+list. Refunded, disputed, unsuccessful, other-rate, and out-of-window payments
+are excluded. The report does not require a linked website account or write to
+membership records. Missing member details are shown explicitly rather than
+substituting the buyer's identity.
+
+`/api/admin/dues/export` exports the same criteria as UTF-8 CSV for Excel. Both
+the data reader and export route independently check site-admin access. The
+download uses private/no-store headers and escapes spreadsheet formulas. The
+admin dashboard and navigation link to the report. No schema changes needed.
