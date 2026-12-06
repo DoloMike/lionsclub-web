@@ -5,6 +5,7 @@ import { ExternalLink } from "@/components/ExternalLink";
 import { ButtonLink, buttonClassName } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Eyebrow } from "@/components/ui/Eyebrow";
+import { ChristmasTradition } from "@/components/home/ChristmasTradition";
 import { googleMapsSearchUrl } from "@/lib/maps-links";
 import { site } from "@/lib/site";
 
@@ -139,6 +140,8 @@ export function Landing() {
           </div>
         </Container>
       </section>
+
+      <ChristmasTradition />
 
       <section className="py-14" aria-labelledby="mission">
         <Container>
